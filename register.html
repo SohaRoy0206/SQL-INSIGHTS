@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create account | SQL Insights</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body class="auth"><form id="auth" class="panel" novalidate>
+<span class="brand"><i class="bi bi-database-fill-gear"></i> SQL Insights</span>
+<h3 class="mt-4">Create account</h3><p class="text-secondary">Demo only: any valid details work.</p>
+<label class="form-label" for="username">Username</label><input class="form-control" id="username" name="username" type="text" required ><div class="invalid-feedback">Check your username.</div><div class="mb-3"></div>
+<label class="form-label" for="email">Email</label><input class="form-control" id="email" name="email" type="email" required ><div class="invalid-feedback">Check your email.</div><div class="mb-3"></div>
+<label class="form-label" for="password">Password (8+ characters)</label><input class="form-control" id="password" name="password" type="password" required minlength="8"><div class="invalid-feedback">Check your password (8+ characters).</div><div class="mb-3"></div>
+<label class="form-label" for="confirm">Confirm password</label><input class="form-control" id="confirm" name="confirm" type="password" required ><div class="invalid-feedback">Check your confirm password.</div><div class="mb-3"></div>
+<button class="btn btn-primary w-100">Create account</button><p class="mt-3 mb-0 text-center">Have an account? <a href="login.html">Log in</a></p></form>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>auth()</script>
+</html>
