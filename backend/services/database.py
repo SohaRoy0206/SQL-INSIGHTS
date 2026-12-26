@@ -26,7 +26,11 @@ class DatabaseService:
         )
 
     def integration_status(self):
-        return {"configured": False, "connected": False, "status": "pending"}
+        try:
+            with self._connect():
+                return {"configured": True, "connected": True, "status": "connected"}
+        except Exception:
+            return {"configured": True, "connected": False, "status": "disconnected"}
 
     def _pending(self):
         raise DatabaseIntegrationPending()

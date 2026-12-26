@@ -50,7 +50,7 @@ function addBackendStatus(){
 const PAGES={
 dashboard(v){
  let mode='api',requestId=0,charts=[];
- v.innerHTML=panel('Dashboard <span class="badge text-bg-info ms-2">Flask API</span>',`<div class="d-flex flex-wrap gap-2"><button id="dashboard-refresh" class="btn btn-sm btn-outline-light">Refresh backend dashboard</button><button id="dashboard-demo" class="btn btn-sm btn-outline-warning">Use demo dashboard</button><button id="dashboard-api" class="btn btn-sm btn-outline-info d-none">Return to backend dashboard</button></div><div id="dashboard-message" class="small mt-3" role="status" aria-live="polite"></div>`)+`<div id="dashboard-results" class="col-12"><p class="text-secondary">Loading dashboard data…</p></div>`;
+ v.innerHTML=panel('Dashboard <span class="badge text-bg-info ms-2">Flask API</span>',`<div class="d-flex flex-wrap gap-2"><button id="dashboard-refresh" class="btn btn-sm btn-outline-light">Refresh backend dashboard</button><button id="dashboard-demo" class="btn btn-sm btn-outline-warning">Use demo dashboard</button><button id="dashboard-api" class="btn btn-sm btn-outline-info d-none">Return to backend dashboard</button></div><div id="dashboard-message" class="small mt-3" role="status" aria-live="polite"></div>`)+`<div id="dashboard-results" class="col-12 row g-3 m-0 p-0"><p class="text-secondary">Loading dashboard data…</p></div>`;
  addBackendStatus();
  const headerBadges=document.querySelectorAll('main header .badge'),headerMode=headerBadges[headerBadges.length-1];
  const setHeaderMode=label=>{if(headerMode)headerMode.textContent=label};
