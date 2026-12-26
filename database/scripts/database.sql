@@ -148,9 +148,9 @@ Insert into YUKI.SQL_QUERIES (QUERY_ID,USER_ID,DATASET_ID,QUERY_NAME) values (2,
 Insert into YUKI.SQL_QUERIES (QUERY_ID,USER_ID,DATASET_ID,QUERY_NAME) values (3,3,3,'Employee Salary');
 REM INSERTING into YUKI.USERS
 SET DEFINE OFF;
-Insert into YUKI.USERS (USER_ID,USERNAME,EMAIL,PASSWORD) values (1,'Yukthi','yukthi@gmail.com','12345678');
-Insert into YUKI.USERS (USER_ID,USERNAME,EMAIL,PASSWORD) values (2,'Rahul','rahul@gmail.com','741852963');
-Insert into YUKI.USERS (USER_ID,USERNAME,EMAIL,PASSWORD) values (3,'Soha','soha@gmail.com','soha');
+Insert into YUKI.USERS (USER_ID,USERNAME,EMAIL,PASSWORD) values (1,'Yukthi','yukthi@gmail.com','demo_password');
+Insert into YUKI.USERS (USER_ID,USERNAME,EMAIL,PASSWORD) values (2,'Rahul','rahul@gmail.com','demo_password');
+Insert into YUKI.USERS (USER_ID,USERNAME,EMAIL,PASSWORD) values (3,'Soha','soha@gmail.com','demo_password');
 --------------------------------------------------------
 --  Constraints for Table USERS
 --------------------------------------------------------
