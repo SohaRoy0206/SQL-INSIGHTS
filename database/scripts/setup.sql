@@ -1,0 +1,17 @@
+-- Run after the six tables and their sequences exist.
+-- Then run triggers.sql, then history.sql.
+
+-- As the app owner (YUKI)
+ALTER TABLE USERS MODIFY (EMAIL VARCHAR2(255));
+ALTER TABLE LOGIN ADD CONSTRAINT UQ_LOGIN_EMAIL UNIQUE (LOGIN_EMAIL);
+CREATE TABLE Students (student_id NUMBER PRIMARY KEY, name VARCHAR2(50), marks NUMBER);
+INSERT INTO Students VALUES (1, 'Asha', 91);
+INSERT INTO Students VALUES (2, 'Ravi', 78);
+INSERT INTO Students VALUES (3, 'Meera', 86);
+COMMIT;
+
+-- As an administrator (change the password)
+CREATE USER SQLI_SANDBOX IDENTIFIED BY ChangeMe123;
+GRANT CREATE SESSION TO SQLI_SANDBOX;
+GRANT SELECT ON YUKI.STUDENTS TO SQLI_SANDBOX;
+CREATE SYNONYM SQLI_SANDBOX.STUDENTS FOR YUKI.STUDENTS;
