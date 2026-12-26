@@ -6,7 +6,7 @@ from services.errors import APIError, DatabaseIntegrationPending
 
 
 class DatabaseService:
-    """Database boundary for routes. Register and login use Oracle."""
+    """Database boundary for routes. Login and datasets use Oracle."""
 
     def _connect(self):
         password = os.environ.get("ORACLE_PASSWORD")
@@ -85,10 +85,40 @@ class DatabaseService:
         return dict(zip(("user_id", "username", "email", "password_hash"), row))
 
     def list_datasets(self, *, user_id):
-        return self._pending()
+        with self._connect() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT DATASET_ID, DATASET_NAME, SOURCE_TYPE, CREATED_AT "
+                    "FROM DATASETS WHERE OWNER_USER_ID = :user_id ORDER BY DATASET_ID",
+                    user_id=user_id,
+                )
+                rows = cursor.fetchall()
+
+        return [
+            {
+                "dataset_id": row[0],
+                "dataset_name": row[1],
+                "source_type": row[2],
+                "created_at": row[3].isoformat() if row[3] else None,
+            }
+            for row in rows
+        ]
 
     def list_tables(self, dataset_id, *, user_id):
-        return self._pending()
+        with self._connect() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT t.TABLE_ID, t.DATASET_ID, t.TABLE_NAME, t.ROW_COUNT "
+                    "FROM DATABASE_TABLES t JOIN DATASETS d ON d.DATASET_ID = t.DATASET_ID "
+                    "WHERE t.DATASET_ID = :dataset_id AND d.OWNER_USER_ID = :user_id "
+                    "ORDER BY t.TABLE_ID",
+                    dataset_id=dataset_id,
+                    user_id=user_id,
+                )
+                rows = cursor.fetchall()
+
+        keys = ("table_id", "dataset_id", "table_name", "row_count")
+        return [dict(zip(keys, row)) for row in rows]
 
     def upload_dataset(self, *, user_id, filename, columns, rows):
         return self._pending()
