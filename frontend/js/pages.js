@@ -141,7 +141,11 @@ datasets(v){
    const details=document.createElement('small');details.className='text-secondary d-block mb-3';
    details.textContent=`dataset_id: ${dataset.dataset_id} · source_type: ${dataset.source_type||'Not provided'} · created_at: ${dataset.created_at||'Not provided'}`;
    const select=document.createElement('button');select.type='button';select.className='btn btn-sm btn-outline-light';select.textContent='View tables';select.dataset.apiDataset=dataset.dataset_id;
-   card.append(title,details,select);column.append(card);apiDatasets.append(column);
+   card.append(title,details,select);
+   const act=(label,style,run)=>{const b=document.createElement('button');b.type='button';b.className=`btn btn-sm ${style} ms-2`;b.textContent=label;b.onclick=async()=>{try{if(await run()){apiTables.replaceChildren();await loadBackendDatasets()}}catch(error){apiDatasetStatus.textContent=error.message}};card.append(b)};
+   act('Rename','btn-outline-light',async()=>{const name=(prompt('New dataset name',dataset.dataset_name)||'').trim();if(!name)return false;await window.SQLInsightsAPI.post(`/api/datasets/${dataset.dataset_id}/rename`,{name});return true});
+   act('Delete','btn-outline-danger',async()=>{if(!confirm(`Delete ${dataset.dataset_name}?`))return false;await window.SQLInsightsAPI.post(`/api/datasets/${dataset.dataset_id}/delete`,{});return true});
+   column.append(card);apiDatasets.append(column);
   });
  };
  const loadBackendDatasets=async()=>{
