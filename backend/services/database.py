@@ -120,6 +120,32 @@ class DatabaseService:
         keys = ("table_id", "dataset_id", "table_name", "row_count")
         return [dict(zip(keys, row)) for row in rows]
 
+    def rename_dataset(self, dataset_id, name, *, user_id):
+        return self._change_dataset(
+            "UPDATE DATASETS SET DATASET_NAME = :name "
+            "WHERE DATASET_ID = :dataset_id AND OWNER_USER_ID = :user_id",
+            name=name, dataset_id=dataset_id, user_id=user_id,
+        )
+
+    def delete_dataset(self, dataset_id, *, user_id):
+        return self._change_dataset(
+            "DELETE FROM DATASETS "
+            "WHERE DATASET_ID = :dataset_id AND OWNER_USER_ID = :user_id",
+            dataset_id=dataset_id, user_id=user_id,
+        )
+
+    def _change_dataset(self, statement, **values):
+        with self._connect() as connection:
+            with connection.cursor() as cursor:
+                try:
+                    cursor.execute(statement, values)
+                except oracledb.DatabaseError as error:
+                    raise APIError(400, "database_error", str(error)) from error
+                if cursor.rowcount == 0:
+                    raise APIError(404, "not_found", "Dataset not found.")
+            connection.commit()
+        return {"dataset_id": values["dataset_id"]}
+
     def upload_dataset(self, *, user_id, filename, columns, rows):
         return self._pending()
 

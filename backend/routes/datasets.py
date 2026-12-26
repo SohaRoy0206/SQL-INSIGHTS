@@ -38,3 +38,19 @@ def upload_csv():
         ),
         201,
     )
+
+
+from routes.common import json_object, required_string
+
+
+@datasets_blueprint.post("/<int:dataset_id>/rename")
+def rename_dataset(dataset_id):
+    user = authenticated_user()
+    name = required_string(json_object(), "name", maximum=100)
+    return success(database_service().rename_dataset(dataset_id, name, user_id=user["id"]))
+
+
+@datasets_blueprint.post("/<int:dataset_id>/delete")
+def delete_dataset(dataset_id):
+    user = authenticated_user()
+    return success(database_service().delete_dataset(dataset_id, user_id=user["id"]))
