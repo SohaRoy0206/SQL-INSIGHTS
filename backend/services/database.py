@@ -1,4 +1,5 @@
 import os
+import time
 
 import oracledb
 
@@ -6,10 +7,10 @@ from services.errors import APIError, DatabaseIntegrationPending
 
 
 class DatabaseService:
-    """Database boundary for routes. Login and datasets use Oracle."""
+    """Database boundary for routes. Login, datasets and queries use Oracle."""
 
-    def _connect(self):
-        password = os.environ.get("ORACLE_PASSWORD")
+    def _connect(self, user=None, password_variable="ORACLE_PASSWORD"):
+        password = os.environ.get(password_variable)
         if not password:
             self._pending()
 
@@ -17,7 +18,7 @@ class DatabaseService:
             lib_dir=os.environ.get("ORACLE_CLIENT_DIR", r"D:\instantclient_19_33")
         )
         return oracledb.connect(
-            user=os.environ.get("ORACLE_USER", "YUKI"),
+            user=user or os.environ.get("ORACLE_USER", "YUKI"),
             password=password,
             dsn=os.environ.get("ORACLE_DSN", "localhost:1521/XE"),
         )
@@ -44,7 +45,6 @@ class DatabaseService:
                 user_id = cursor.fetchone()[0]
 
                 try:
-                    # The real password hash is stored only in LOGIN.
                     cursor.execute(
                         "INSERT INTO USERS (USER_ID, USERNAME, EMAIL, PASSWORD) "
                         "VALUES (:user_id, :username, :email, 'SEE_LOGIN')",
@@ -124,7 +124,34 @@ class DatabaseService:
         return self._pending()
 
     def execute_select(self, sql, *, user_id):
-        return self._pending()
+        with self._connect("SQLI_SANDBOX", "SANDBOX_PASSWORD") as connection:
+            connection.call_timeout = 10000
+            with connection.cursor() as cursor:
+                try:
+                    start = time.perf_counter()
+                    cursor.execute(sql.strip().rstrip(";"))
+                    found = cursor.fetchmany(500)
+                    elapsed = round((time.perf_counter() - start) * 1000, 2)
+                    cols = [column[0] for column in cursor.description]
+                    rows = [[self._clean(value) for value in row] for row in found]
+                except oracledb.DatabaseError as error:
+                    raise APIError(400, "query_error", str(error)) from error
+
+        return {
+            "cols": cols,
+            "rows": rows,
+            "rows_returned": len(rows),
+            "execution_time_ms": elapsed,
+        }
+
+    def _clean(self, value):
+        if hasattr(value, "read"):
+            value = value.read()
+        if isinstance(value, bytes):
+            return value.hex()
+        if hasattr(value, "isoformat"):
+            return value.isoformat()
+        return value
 
     def generate_insights(self, table, *, user_id):
         return self._pending()
