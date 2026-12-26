@@ -73,7 +73,6 @@ dashboard(v){
   const cards=[
    ['Datasets',datasets.length,'datasets'],
    ['Database tables',tableCount,'datasets'],
-   ['SQL queries saved',queries.length,'saved'],
    ['Query executions',metric(stats.total_executions),'history']
   ].map(([label,value,href])=>`<div class="col-sm-6 col-xl-3"><a href="${href}.html" class="panel lift stat d-block text-reset">${esc(label)}<b>${esc(value)}</b></a></div>`).join('')+
    stat('Average execution time (ms)',numericMetric(averageTime)?averageTime:'Not available','col-sm-6')+
