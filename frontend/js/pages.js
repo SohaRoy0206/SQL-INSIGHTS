@@ -59,7 +59,7 @@ dashboard(v){
  const showDemo=()=>{
   mode='demo';requestId++;$('#dashboard-refresh').disabled=false;$('#dashboard-demo').classList.add('d-none');$('#dashboard-api').classList.remove('d-none');setHeaderMode('Demo data');clearCharts();
   const executions=hist(),rows=executions.reduce((sum,entry)=>sum+entry.rows_returned,0),elapsed=avg(executions.map(entry=>entry.execution_time_ms));
-  $('#dashboard-results').innerHTML=[['Datasets',DATASETS.length,'datasets'],['Database tables',TABLES.length,'datasets'],['SQL queries saved',saved().length,'saved'],['Query executions',executions.length,'history']].map(([label,value,href])=>`<div class="col-sm-6 col-xl-3"><a href="${href}.html" class="panel lift stat d-block text-reset">${label}<b>${value}</b></a></div>`).join('')+stat('Average execution time (ms)',elapsed,'col-sm-6')+stat('Total rows returned',rows,'col-sm-6')+panel('Tables in each dataset (demo)',canvas('dashboard-demo-tables'),'col-xl-8')+panel('Execution status (demo)',canvas('dashboard-demo-status'),'col-xl-4')+panel('Recent queries (demo)',histTable(executions.slice(0,5)));
+  $('#dashboard-results').innerHTML=[['Datasets',DATASETS.length,'datasets'],['Database tables',TABLES.length,'datasets'],['Query executions',executions.length,'history']].map(([label,value,href])=>`<div class="col-sm-6 col-xl-3"><a href="${href}.html" class="panel lift stat d-block text-reset">${label}<b>${value}</b></a></div>`).join('')+stat('Average execution time (ms)',elapsed,'col-sm-6')+stat('Total rows returned',rows,'col-sm-6')+panel('Tables in each dataset (demo)',canvas('dashboard-demo-tables'),'col-xl-8')+panel('Execution status (demo)',canvas('dashboard-demo-status'),'col-xl-4')+panel('Recent queries (demo)',histTable(executions.slice(0,5)));
   charts.push(chart('dashboard-demo-tables','bar',DATASETS.map(dataset=>dataset.dataset_name),DATASETS.map(dataset=>TABLES.filter(item=>item.dataset_id===dataset.dataset_id).length),'Tables'));
   charts.push(chart('dashboard-demo-status','doughnut',['Success','Error'],['Success','Error'].map(status=>executions.filter(entry=>entry.execution_status===status).length),'Executions'));
   setMessage('Demo mode: dashboard values and charts use browser sample data only.','warning');
@@ -97,7 +97,7 @@ dashboard(v){
   try{
    const [datasets,queries,stats,recent]=await Promise.all([
     window.SQLInsightsAPI.get('/api/datasets'),
-    window.SQLInsightsAPI.get('/api/queries'),
+    Promise.resolve([]),
     window.SQLInsightsAPI.get('/api/history/stats'),
     window.SQLInsightsAPI.get('/api/history?limit=5&offset=0')
    ]);
@@ -236,7 +236,7 @@ datasets(v){
  loadBackendDatasets();
 },
 playground(v){
- v.innerHTML=panel('Editor <span class="badge text-bg-info ms-2">Flask API</span>',`<textarea id="sql"></textarea><small id="query-context" class="form-text d-block mt-2"></small><div class="d-flex flex-wrap gap-2 mt-3"><button class="btn btn-primary px-4" id="run"><i class="bi bi-play-fill"></i> Run query</button><button class="btn btn-outline-light" id="run-demo" type="button">Run in demo mode</button><button class="btn btn-outline-light" id="save"><i class="bi bi-bookmark"></i> Save to backend</button><button class="btn btn-outline-light" id="save-demo" type="button">Save in demo mode</button><small class="text-secondary ms-auto align-self-center">Ctrl+Enter runs against Flask</small></div><div id="save-feedback" class="small mt-2" role="status"></div>`) + panel('Results','<div class="d-flex flex-wrap gap-3 mb-3" role="status"><span id="status" class="badge text-bg-secondary">Ready</span><small id="time" class="text-secondary"></small></div><div id="out">Run a query or choose demo mode.</div>');
+ v.innerHTML=panel('Editor <span class="badge text-bg-info ms-2">Flask API</span>',`<textarea id="sql"></textarea><small id="query-context" class="form-text d-block mt-2"></small><div class="d-flex flex-wrap gap-2 mt-3"><button class="btn btn-primary px-4" id="run"><i class="bi bi-play-fill"></i> Run query</button><button class="btn btn-outline-light" id="run-demo" type="button">Run in demo mode</button><button class="btn btn-outline-light" id="save" style="display:none"><i class="bi bi-bookmark"></i> Save to backend</button><button class="btn btn-outline-light" id="save-demo" type="button">Save in demo mode</button><small class="text-secondary ms-auto align-self-center">Ctrl+Enter runs against Flask</small></div><div id="save-feedback" class="small mt-2" role="status"></div>`) + panel('Results','<div class="d-flex flex-wrap gap-3 mb-3" role="status"><span id="status" class="badge text-bg-secondary">Ready</span><small id="time" class="text-secondary"></small></div><div id="out">Run a query or choose demo mode.</div>');
  let ed;
  const backendRun=async()=>{
   const sql=ed.getValue().trim();
