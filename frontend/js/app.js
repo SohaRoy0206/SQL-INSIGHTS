@@ -17,13 +17,41 @@ function chart(id,type,labels,data,label){
 const canvas=id=>`<div class="chart"><canvas id="${id}"></canvas></div>`;
 function auth(){
  const f=$('#auth');
- f.addEventListener('submit',e=>{
+ const message=$('#auth-message'),demo=$('#demo-mode'),submit=f.querySelector('[type="submit"]');
+ const registration=Boolean(f.elements.namedItem('username'));
+ const showMessage=(text,kind='danger')=>{message.textContent=text;message.className=`alert alert-${kind}`};
+ demo.addEventListener('click',()=>{location.href='pages/dashboard.html'});
+ f.addEventListener('submit',async e=>{
   e.preventDefault();
-  const p=f.password,c=f.confirm;
-  if(c)c.setCustomValidity(c.value===p.value?'':'Passwords do not match');
+  const password=f.elements.namedItem('password'),confirm=f.elements.namedItem('confirm');
+  if(confirm)confirm.setCustomValidity(confirm.value===password.value?'':'Passwords do not match');
   f.classList.add('was-validated');
-  if(f.checkValidity()&&f.username)localStorage.setItem('username',JSON.stringify(f.username.value));
-  if(f.checkValidity())location.href='pages/dashboard.html';
+  if(!f.checkValidity())return;
+  message.classList.add('d-none');
+  submit.disabled=true;
+  try{
+   const body={email:f.elements.namedItem('email').value,password:password.value};
+   if(registration){
+    body.username=f.elements.namedItem('username').value;
+    await window.SQLInsightsAPI.post('/api/auth/register',body);
+    showMessage('Account created. You can now log in.','success');
+    f.reset();
+    f.classList.remove('was-validated');
+    return;
+   }
+   await window.SQLInsightsAPI.post('/api/auth/login',body);
+   const state=await window.SQLInsightsAPI.get('/api/auth/session');
+   if(!state.authenticated)throw new window.SQLInsightsAPI.APIError('The backend did not establish an authenticated session.',{code:'session_not_established',status:200});
+   location.href='pages/dashboard.html';
+  }catch(error){
+   showMessage(error.message||'The authentication request failed.');
+  }finally{
+   submit.disabled=false;
+  }
  });
- f.addEventListener('input',()=>f.confirm?.setCustomValidity(f.confirm.value===f.password.value?'':'Passwords do not match'));
+ f.addEventListener('input',()=>{
+  if(message)message.classList.add('d-none');
+  const password=f.elements.namedItem('password'),confirm=f.elements.namedItem('confirm');
+  if(confirm)confirm.setCustomValidity(confirm.value===password.value?'':'Passwords do not match');
+ });
 }

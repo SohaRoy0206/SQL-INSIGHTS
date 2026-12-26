@@ -15,6 +15,7 @@ def create_app(config_object=Config):
     app.config.from_object(config_object)
     CORS(
         app,
+        supports_credentials=True,
         resources={
             r"/api/*": {
                 "origins": app.config["CORS_ORIGINS"],

@@ -1,6 +1,6 @@
 import re
 
-from flask import current_app, jsonify, request
+from flask import current_app, jsonify, request, session
 from werkzeug.exceptions import BadRequest
 
 from services.errors import APIError
@@ -8,6 +8,13 @@ from services.errors import APIError
 
 def database_service():
     return current_app.extensions["database_service"]
+
+
+def authenticated_user():
+    user = session.get("user")
+    if not isinstance(user, dict) or user.get("id") is None:
+        raise APIError(401, "authentication_required", "Sign in to access this resource.")
+    return user
 
 
 def json_object():

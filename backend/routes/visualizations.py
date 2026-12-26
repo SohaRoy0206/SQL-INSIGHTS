@@ -1,6 +1,12 @@
 from flask import Blueprint
 
-from routes.common import database_service, json_object, required_string, success
+from routes.common import (
+    authenticated_user,
+    database_service,
+    json_object,
+    required_string,
+    success,
+)
 from services.errors import APIError
 
 
@@ -9,6 +15,7 @@ visualizations_blueprint = Blueprint("visualizations", __name__, url_prefix="/ap
 
 @visualizations_blueprint.post("/visualizations")
 def visualization_data():
+    user = authenticated_user()
     payload = json_object()
     table = required_string(payload, "table", maximum=128)
     x_column = required_string(payload, "x_column", maximum=128)
@@ -29,6 +36,7 @@ def visualization_data():
         )
     return success(
         database_service().visualization_data(
+            user_id=user["id"],
             table=table,
             x_column=x_column,
             y_column=y_column,
