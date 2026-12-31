@@ -61,7 +61,7 @@ class DatabaseService:
                     cursor.execute(
                         "INSERT INTO LOGIN "
                         "(LOGIN_ID, USER_ID, LOGIN_EMAIL, PASSWORD_HASH) "
-                        "VALUES (SEQ_LOGIN.NEXTVAL, :user_id, LOWER(:email), :password_hash)",
+                        "VALUES (SEQ_LOGIN.NEXTVAL, :user_id, :email, :password_hash)",
                         user_id=user_id,
                         email=email,
                         password_hash=password_hash,
@@ -341,3 +341,36 @@ class DatabaseService:
                     raise APIError(400, "database_error", str(error)) from error
 
         return {"dataset_id": dataset_id, "table_name": table, "row_count": len(rows)}
+
+
+def _delete_dataset_and_tables(self, dataset_id, *, user_id):
+    import re
+
+    with self._connect() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT t.TABLE_NAME FROM DATABASE_TABLES t "
+                "JOIN DATASETS d ON d.DATASET_ID = t.DATASET_ID "
+                "WHERE d.DATASET_ID = :1 AND d.OWNER_USER_ID = :2",
+                [dataset_id, user_id],
+            )
+            names = [row[0] for row in cursor.fetchall()]
+            cursor.execute(
+                "DELETE FROM DATASETS WHERE DATASET_ID = :1 AND OWNER_USER_ID = :2",
+                [dataset_id, user_id],
+            )
+            if cursor.rowcount == 0:
+                raise APIError(404, "not_found", "Dataset not found.")
+            connection.commit()
+
+            # Only uploaded CSV tables are dropped, never app tables.
+            for name in names:
+                if re.fullmatch(r"CSV_[0-9]+", name, re.IGNORECASE):
+                    try:
+                        cursor.execute(f"DROP TABLE {name} PURGE")
+                    except oracledb.DatabaseError as error:
+                        if "ORA-00942" not in str(error):
+                            raise
+
+
+DatabaseService.delete_dataset = _delete_dataset_and_tables

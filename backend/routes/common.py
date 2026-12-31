@@ -62,7 +62,7 @@ def email_address(payload):
     email = required_string(payload, "email", maximum=254)
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         raise APIError(400, "invalid_request", "'email' must be a valid email address.")
-    return email.lower()
+    return email
 
 
 def success(data, status=200):
